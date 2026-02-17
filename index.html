@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UiForge Admin Menu Showcase</title>
+  <style>
+    :root { color-scheme: dark; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background:#0b0d12;
+      color:#e9eefc;
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      background:rgba(11,13,18,.8);
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid rgba(255,255,255,.08);
+      padding:18px 16px;
+    }
+    .wrap{ max-width:1100px; margin:0 auto; padding:0 16px; }
+    h1{ margin:0; font-size:18px; letter-spacing:.2px; font-weight:700; }
+    .sub{ margin-top:6px; font-size:13px; color:rgba(233,238,252,.7); }
+
+    main{ padding:18px 0 32px; }
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap:12px;
+    }
+    button.thumb{
+      all:unset;
+      cursor:pointer;
+      display:block;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:12px;
+      overflow:hidden;
+      background:rgba(255,255,255,.03);
+      transition: transform .12s ease, border-color .12s ease;
+    }
+    button.thumb:hover{ transform: translateY(-2px); border-color: rgba(255,255,255,.22); }
+    button.thumb img{
+      width:100%;
+      height:120px;
+      object-fit:cover;
+      display:block;
+      background:#111522;
+    }
+    .caption{
+      padding:10px 10px 12px;
+      font-size:12px;
+      color:rgba(233,238,252,.75);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    /* Viewer */
+    .viewer{
+      margin-top:16px;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:16px;
+      overflow:hidden;
+      background:rgba(255,255,255,.03);
+    }
+    .viewer-top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:12px 12px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      flex-wrap:wrap;
+    }
+    .viewer-title{
+      font-size:13px;
+      color:rgba(233,238,252,.8);
+    }
+    .controls{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .btn{
+      appearance:none;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.04);
+      color:#e9eefc;
+      padding:8px 10px;
+      border-radius:12px;
+      font-size:13px;
+      cursor:pointer;
+      transition: border-color .12s ease, transform .12s ease;
+      user-select:none;
+    }
+    .btn:hover{ border-color: rgba(255,255,255,.26); transform: translateY(-1px); }
+    .btn:disabled{
+      opacity:.45;
+      cursor:not-allowed;
+      transform:none;
+    }
+    .counter{
+      font-size:13px;
+      color:rgba(233,238,252,.65);
+      padding:0 6px;
+      min-width:92px;
+      text-align:center;
+    }
+    .viewer-img{
+      width:100%;
+      max-height:72vh;
+      display:block;
+      object-fit:contain;
+      background:#06070a;
+    }
+    .hint{
+      margin:10px 0 0;
+      font-size:12px;
+      color:rgba(233,238,252,.55);
+    }
+    a.link{
+      color:rgba(233,238,252,.8);
+      text-decoration:none;
+      border-bottom:1px solid rgba(233,238,252,.25);
+    }
+    a.link:hover{ border-bottom-color: rgba(233,238,252,.55); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>UiForge Admin Menu Showcase</h1>
+      <div class="sub">Click any image below to open it, then use Next/Prev (or arrow keys) to go through them.</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid" id="thumbs"></div>
+
+    <div class="viewer" id="viewer" hidden>
+      <div class="viewer-top">
+        <div class="viewer-title" id="viewerTitle">Preview</div>
+        <div class="controls">
+          <button class="btn" id="prevBtn">Prev</button>
+          <div class="counter" id="counter">0 / 0</div>
+          <button class="btn" id="nextBtn">Next</button>
+          <button class="btn" id="openBtn" title="Open image in new tab">Open</button>
+        </div>
+      </div>
+      <img class="viewer-img" id="viewerImg" alt="Selected screenshot" />
+    </div>
+
+    <p class="hint">
+      Tip: Use <b>←</b> and <b>→</b> on your keyboard. If something doesn’t load, open it directly with the “Open” button.
+    </p>
+  </main>
+
+  <script>
+    // Ordered lowest -> highest (as you requested)
+    const images = [
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16162858.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16162903.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16162922.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163042.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163048.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163051.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163059.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163103.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163103.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163112.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163116.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163119.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163125.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163128.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163136.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163143.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163147.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163150.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163208.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163212.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163216.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163219.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163229.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163233.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163239.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163246.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163249.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163253.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163300.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163331.png",
+      "https://r2.fivemanage.com/Aw0yTXWz1jFcYKPt0xQhv/Screenshot2026-02-16163344.png"
+    ];
+
+    const thumbs = document.getElementById("thumbs");
+    const viewer = document.getElementById("viewer");
+    const viewerImg = document.getElementById("viewerImg");
+    const viewerTitle = document.getElementById("viewerTitle");
+    const counter = document.getElementById("counter");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const openBtn = document.getElementById("openBtn");
+
+    let index = 0;
+
+    function filenameFromUrl(url){
+      try {
+        const u = new URL(url);
+        return u.pathname.split("/").pop() || url;
+      } catch { return url; }
+    }
+
+    function renderThumbs(){
+      thumbs.innerHTML = "";
+      images.forEach((src, i) => {
+        const btn = document.createElement("button");
+        btn.className = "thumb";
+        btn.type = "button";
+        btn.addEventListener("click", () => show(i));
+
+        const img = document.createElement("img");
+        img.loading = "lazy";
+        img.src = src;
+        img.alt = `Screenshot ${i+1}`;
+
+        const cap = document.createElement("div");
+        cap.className = "caption";
+        cap.textContent = filenameFromUrl(src);
+
+        btn.appendChild(img);
+        btn.appendChild(cap);
+        thumbs.appendChild(btn);
+      });
+    }
+
+    function updateControls(){
+      counter.textContent = `${index + 1} / ${images.length}`;
+      prevBtn.disabled = index === 0;
+      nextBtn.disabled = index === images.length - 1;
+      openBtn.onclick = () => window.open(images[index], "_blank", "noopener,noreferrer");
+    }
+
+    function show(i){
+      index = Math.max(0, Math.min(images.length - 1, i));
+      viewer.hidden = false;
+      viewerImg.src = images[index];
+      viewerTitle.textContent = filenameFromUrl(images[index]);
+      updateControls();
+      viewer.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    prevBtn.addEventListener("click", () => show(index - 1));
+    nextBtn.addEventListener("click", () => show(index + 1));
+
+    document.addEventListener("keydown", (e) => {
+      if (viewer.hidden) return;
+      if (e.key === "ArrowLeft") show(index - 1);
+      if (e.key === "ArrowRight") show(index + 1);
+    });
+
+    renderThumbs();
+    // Auto-open first image
+    show(0);
+  </script>
+</body>
+</html>
